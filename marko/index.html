@@ -230,13 +230,19 @@ document.getElementById("send").addEventListener("click",async()=>{
   const {out}=sastaviTekst();
   const btn=document.getElementById("send");btn.disabled=true;btn.textContent="Šaljem…";
   try{
+    const marker="SNOK"+Date.now();
     const delovi=[];
     for(let i=0;i<out.length;i+=3400)delovi.push(out.slice(i,i+3400));
     for(let i=0;i<delovi.length;i++){
-      const r=await fetch(NTFY,{method:"POST",headers:{"Title":`SN Onboarding - ${KLIJENT} (${i+1}/${delovi.length})`.replace(/[^ -~]/g,""),"Tags":"clipboard"},body:delovi[i]});
-      if(!r.ok)throw new Error("deo "+(i+1));
+      const telo=`[${marker} deo ${i+1}/${delovi.length}]
+`+delovi[i];
+      try{await fetch(NTFY,{method:"POST",body:telo});}catch(_){try{navigator.sendBeacon(NTFY,telo);}catch(__){}}
     }
-    gotovo();return;
+    await new Promise(r=>setTimeout(r,2000));
+    const g=await fetch(NTFY+"/json?poll=1&since=5m");
+    const primljeno=(await g.text()).split(marker).length-1;
+    if(primljeno>=delovi.length){gotovo();return}
+    throw new Error("nije potvrđeno");
   }catch(e){
     btn.disabled=false;btn.textContent="Pošalji odgovore ✅";
     document.getElementById("alt").style.display="flex";
