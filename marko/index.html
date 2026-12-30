@@ -89,9 +89,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const ACCESS_KEY = "__WEB3FORMS_KEY__";
+const SUBMIT_URL = "https://formsubmit.co/ajax/business@savicnemanja.net";
 const KLIJENT = "Marko Simić";
-const LS = "sn-onboarding-marko";
+const LS = "sn-onboarding-__SLUG__";
 const WA_BROJ = "381691002949";
 
 const SEKCIJE = [
@@ -230,10 +230,10 @@ document.getElementById("send").addEventListener("click",async()=>{
   const {out}=sastaviTekst();
   const btn=document.getElementById("send");btn.disabled=true;btn.textContent="Šaljem…";
   try{
-    const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
-      body:JSON.stringify({access_key:ACCESS_KEY,subject:`SN Onboarding — ${KLIJENT}`,from_name:"SN Onboarding forma",message:out})});
+    const r=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+      body:JSON.stringify({_subject:`SN Onboarding — ${KLIJENT}`,name:KLIJENT,_template:"box",_captcha:"false",message:out})});
     const j=await r.json();
-    if(j.success){gotovo();return}
+    if(j.success==="true"||j.success===true){gotovo();return}
     throw new Error(j.message||"greška");
   }catch(e){
     btn.disabled=false;btn.textContent="Pošalji odgovore ✅";
