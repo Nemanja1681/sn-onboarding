@@ -89,7 +89,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const SUBMIT_URL = "https://formsubmit.co/ajax/business@savicnemanja.net";
+const NTFY = "https://ntfy.sh/sn-creative-onb-marko-X7g4Kp2v";
 const KLIJENT = "Marko Simić";
 const LS = "sn-onboarding-__SLUG__";
 const WA_BROJ = "381691002949";
@@ -230,11 +230,13 @@ document.getElementById("send").addEventListener("click",async()=>{
   const {out}=sastaviTekst();
   const btn=document.getElementById("send");btn.disabled=true;btn.textContent="Šaljem…";
   try{
-    const r=await fetch(SUBMIT_URL,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
-      body:JSON.stringify({_subject:`SN Onboarding — ${KLIJENT}`,name:KLIJENT,_template:"box",_captcha:"false",message:out})});
-    const j=await r.json();
-    if(j.success==="true"||j.success===true){gotovo();return}
-    throw new Error(j.message||"greška");
+    const delovi=[];
+    for(let i=0;i<out.length;i+=3400)delovi.push(out.slice(i,i+3400));
+    for(let i=0;i<delovi.length;i++){
+      const r=await fetch(NTFY,{method:"POST",headers:{"Title":`SN Onboarding - ${KLIJENT} (${i+1}/${delovi.length})`.replace(/[^ -~]/g,""),"Tags":"clipboard"},body:delovi[i]});
+      if(!r.ok)throw new Error("deo "+(i+1));
+    }
+    gotovo();return;
   }catch(e){
     btn.disabled=false;btn.textContent="Pošalji odgovore ✅";
     document.getElementById("alt").style.display="flex";
